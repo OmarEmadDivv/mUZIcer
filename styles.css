@@ -258,6 +258,35 @@ body.is-playing .now-art { transform: none; }
 .play-btn.sm .ic { width: 24px; height: 24px; }
 .trim .form-actions .btn { font-size: 14px; padding: 0 8px; }
 
+/* multi-select */
+.link { color: var(--accent); font-weight: 700; margin-left: 10px; }
+.row.song { -webkit-touch-callout: none; }
+.row .check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: transparent; flex: none; }
+.row .check .ic { width: 16px; height: 16px; stroke-width: 3; }
+.row.selected .check { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sel-top { display: flex; gap: 8px; }
+body.selecting .tabs, body.selecting .mini { display: none; }
+.selbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 24; display: flex;
+  padding-bottom: var(--sab); background: var(--surface); border-top: 1px solid var(--line);
+}
+.selbar button { flex: 1; min-width: 0; height: var(--tabs-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; }
+.selbar button span { display: contents; }
+.selbar button.danger { color: var(--danger); }
+.selbar button:disabled { opacity: 0.35; cursor: default; }
+
+/* browse */
+.segmented { display: flex; gap: 4px; padding: 4px; margin-bottom: 8px; background: var(--surface); border-radius: 12px; }
+.segmented button { flex: 1; height: 34px; border-radius: 9px; font-weight: 650; font-size: 14px; color: var(--muted); }
+.segmented button.active { background: var(--surface2); color: var(--text); }
+
+/* speed and sleep timer */
+.extras { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.chip { min-width: 56px; height: 32px; padding: 0 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.chip span[data-icon] { display: contents; }
+.chip .ic { width: 16px; height: 16px; }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+
 /* toast */
 .toast {
   position: fixed; z-index: 70; left: 50%; transform: translateX(-50%);

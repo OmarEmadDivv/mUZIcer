@@ -10,6 +10,11 @@ An offline music player for iPhone. It's a web app (PWA) that you install to you
 - Shuffle, repeat all or one, play next, add to queue, and an Up Next view.
 - Controls on the lock screen and in Control Center, with cover art.
 - Remembers your queue and where you were in a song.
+- Select several songs (tap **Select** or press and hold a song), then play, queue, like, add to a playlist, share or delete them together.
+- Browse by artist or album.
+- Playback speed and a sleep timer.
+- Sort by most played.
+- Share or save the original audio files (a trimmed song shares the full file).
 
 ## Put it on your iPhone
 It has to be served over **HTTPS** to install properly. Free options:
