@@ -5,13 +5,13 @@ An offline music player for iPhone. It's a web app (PWA) that you install to you
 ## Features
 - Import audio from the Files app (mp3, m4a, aac, wav, flac, aiff). It reads the title, artist, album and cover art from the files.
 - Your library is stored on the phone (IndexedDB), so it works offline.
-- Songs, Liked and Playlists tabs, plus search and sorting.
-- Mini player and a full-screen Now Playing view (swipe down to close).
+- Home, Search and Your Library tabs. Pages take their colour from the cover art.
+- Mini player (swipe it for next or previous) and a full-screen Now Playing view (swipe down to close).
 - Shuffle, repeat all or one, play next, add to queue, and an Up Next view.
 - Controls on the lock screen and in Control Center, with cover art.
 - Remembers your queue and where you were in a song.
 - Select several songs (tap **Select** or press and hold a song), then play, queue, like, add to a playlist, share or delete them together.
-- Browse by artist or album.
+- Browse by artist or album from Search or Your Library.
 - Playback speed and a sleep timer.
 - Sort by most played.
 - Share or save the original audio files (a trimmed song shares the full file).

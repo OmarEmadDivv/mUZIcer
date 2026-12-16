@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Muzicer">
-<meta name="theme-color" content="#0d0e12">
+<meta name="theme-color" content="#121212">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -16,8 +16,9 @@
 </head>
 <body>
 <header class="top">
-  <h1 id="title">Songs</h1>
-  <button class="icon-btn accent" id="btnImport" data-action="import" aria-label="Import audio" data-icon="plus"></button>
+  <button class="icon-btn hidden" id="btnBack" data-action="back" aria-label="Back" data-icon="chev-left"></button>
+  <h1 id="title">Home</h1>
+  <button class="icon-btn" id="btnImport" data-action="add" aria-label="Add" data-icon="plus"></button>
   <div class="sel-top hidden" id="selTop">
     <button class="btn" data-action="select-all" id="selAll">All</button>
     <button class="btn primary" data-action="select-cancel">Done</button>
@@ -35,8 +36,8 @@
 <div id="mini" class="mini hidden" data-action="open-now">
   <div class="art" id="miniArt"></div>
   <div class="meta"><div class="t" id="miniTitle"></div><div class="s" id="miniArtist"></div></div>
+  <button class="icon-btn" data-action="like-mini" id="miniLike" aria-label="Like"></button>
   <button class="icon-btn" data-action="toggle" id="miniPlay" aria-label="Play or pause"></button>
-  <button class="icon-btn" data-action="next" aria-label="Next" data-icon="next"></button>
   <div class="mini-progress"><div id="miniBar"></div></div>
 </div>
 
@@ -50,14 +51,12 @@
 </div>
 
 <nav class="tabs">
-  <button data-tab="songs"><span data-icon="music"></span>Songs</button>
-  <button data-tab="browse"><span data-icon="grid"></span>Browse</button>
-  <button data-tab="liked"><span data-icon="heart"></span>Liked</button>
-  <button data-tab="playlists"><span data-icon="list"></span>Playlists</button>
+  <button data-tab="home" data-off="home" data-on="home-fill"><span></span>Home</button>
+  <button data-tab="search" data-off="search" data-on="search-fill"><span></span>Search</button>
+  <button data-tab="library" data-off="library" data-on="library-fill"><span></span>Your Library</button>
 </nav>
 
 <section id="now" class="now" aria-hidden="true">
-  <div class="now-bg" id="nowBg"></div>
   <div class="now-inner">
     <div class="now-top">
       <button class="icon-btn" data-action="close-now" aria-label="Close" data-icon="chev-down"></button>
@@ -81,6 +80,7 @@
     <div class="extras">
       <button class="chip" data-action="speed" id="btnSpeed" aria-label="Playback speed">1×</button>
       <button class="chip" data-action="sleep" id="btnSleep"><span data-icon="moon"></span><span id="sleepLabel">Sleep timer</span></button>
+      <button class="icon-btn queue-btn" data-action="queue" aria-label="Up next" data-icon="queue"></button>
     </div>
   </div>
 </section>
