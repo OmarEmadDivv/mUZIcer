@@ -1,5 +1,6 @@
 import { db } from './db.js';
 import { readTags, titleFromFilename } from './tags.js';
+import { realDuration } from './duration.js';
 
 /* ================= helpers ================= */
 const $ = (s) => document.querySelector(s);
@@ -70,7 +71,8 @@ const fileIdOf = (s) => s.fileId || s.id;
 // The part of a song that actually plays (trimStart/trimEnd are in seconds, 0 = not trimmed).
 function rangeOf(s) {
   if (!s) return { start: 0, end: 0, len: 0 };
-  const full = s.id === loadedId && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : s.duration || 0;
+  let full = s.id === loadedId && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : s.duration || 0;
+  if (s.real && full > s.real * 1.5) full = s.real; // the browser overstates this file's length
   const start = full ? Math.min(s.trimStart || 0, full) : s.trimStart || 0;
   const end = s.trimEnd && (!full || s.trimEnd <= full) ? s.trimEnd : full;
   return { start, end, len: Math.max(0, end - start) };
@@ -653,6 +655,31 @@ function probeDuration(blob) {
   });
 }
 
+// Store the length read from the file itself. real = 0 means the format couldn't be read.
+async function checkDuration(s, blob) {
+  if (s.real !== undefined) return;
+  s.real = await realDuration(blob);
+  if (s.real && (!s.duration || s.duration > s.real * 1.5)) s.duration = s.real;
+}
+// Fix songs that were imported before the length was checked.
+async function repairDurations() {
+  let changed = false;
+  for (const s of S.songs.filter((x) => x.real === undefined)) {
+    try {
+      const blob = await db.get('files', fileIdOf(s));
+      if (!blob) continue;
+      const before = s.duration;
+      await checkDuration(s, blob);
+      if (!S.songs.includes(s)) continue; // deleted while we were reading it
+      await saveSong(s);
+      if (s.duration !== before) changed = true;
+    } catch (err) {
+      console.warn('duration check failed', s.title, err);
+    }
+  }
+  if (changed && !S.sel && document.activeElement?.id !== 'q') { render(); updateNowPlaying(); }
+}
+
 async function importFiles(files) {
   let ok = 0, skipped = 0, failed = 0;
   for (let i = 0; i < files.length; i++) {
@@ -668,6 +695,7 @@ async function importFiles(files) {
         id: uid(), title: tags.title || fb.title, artist: tags.artist || fb.artist || '', album: tags.album || '',
         art, duration, size: f.size, fileName: f.name, addedAt: Date.now() + i, liked: false,
       };
+      await checkDuration(song, blob);
       await db.put('files', blob, song.id);
       await db.put('songs', song);
       S.songs.push(song);
@@ -733,6 +761,11 @@ async function loadAndPlay(autoplay = true) {
   const blob = await db.get('files', fileIdOf(s));
   if (token !== loadToken) return;
   if (!blob) { toast(`Audio file missing for “${s.title}”`); return; }
+  if (s.real === undefined) {
+    await checkDuration(s, blob);
+    if (token !== loadToken) return;
+    saveSong(s);
+  }
   if (curUrl) URL.revokeObjectURL(curUrl);
   curUrl = URL.createObjectURL(blob);
   loadedId = id;
@@ -875,10 +908,12 @@ async function decodeLow(ab) {
   const ac = new AC();
   try { return await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)); } finally { try { ac.close(); } catch { /* ignore */ } }
 }
-async function peaksFor(fid, blob) {
+async function peaksFor(fid, blob, real) {
   if (peakCache.has(fid)) return peakCache.get(fid);
   const buf = await decodeLow(await blob.arrayBuffer());
-  const n = 1000, ch = buf.getChannelData(0);
+  let ch = buf.getChannelData(0), duration = buf.duration;
+  if (real && duration > real * 1.5) { ch = ch.subarray(0, Math.floor(real * buf.sampleRate)); duration = real; }
+  const n = 1000;
   const block = Math.max(1, Math.floor(ch.length / n));
   const stride = Math.max(1, Math.floor(block / 64));
   const peaks = new Float32Array(n);
@@ -890,7 +925,7 @@ async function peaksFor(fid, blob) {
     if (m > max) max = m;
   }
   if (max > 0) for (let i = 0; i < n; i++) peaks[i] /= max;
-  const r = { peaks, duration: buf.duration };
+  const r = { peaks, duration };
   peakCache.set(fid, r);
   return r;
 }
@@ -900,6 +935,7 @@ async function trimEditor(id) {
   if (!s) return;
   const blob = await db.get('files', fileIdOf(s));
   if (!blob) return toast('Audio file missing');
+  await checkDuration(s, blob);
   const url = URL.createObjectURL(blob);
   const pa = new Audio();
   pa.preload = 'auto';
@@ -983,10 +1019,10 @@ async function trimEditor(id) {
         update();
       }
       gotDuration(s.duration);
-      pa.addEventListener('loadedmetadata', () => gotDuration(pa.duration));
+      pa.addEventListener('loadedmetadata', () => gotDuration(s.real && pa.duration > s.real * 1.5 ? s.real : pa.duration));
       pa.addEventListener('play', update);
       pa.addEventListener('pause', update);
-      peaksFor(fileIdOf(s), blob)
+      peaksFor(fileIdOf(s), blob, s.real)
         .then((r) => { st.peaks = r.peaks; gotDuration(r.duration); q('.trim-loading')?.remove(); draw(); })
         .catch(() => { const l = q('.trim-loading'); if (l) l.textContent = 'No waveform for this file, but the handles still work'; });
 
@@ -1224,7 +1260,8 @@ audio.addEventListener('ended', () => { if (endedFor !== loadedId) next(true); }
 audio.addEventListener('seeked', updatePosition);
 audio.addEventListener('timeupdate', () => {
   const s = songById(loadedId);
-  if (s?.trimEnd && !audio.paused && audio.currentTime >= s.trimEnd - 0.05 && endedFor !== loadedId) {
+  const end = rangeOf(s).end; // earlier than the file's end when trimmed or overstated
+  if (end && (s.trimEnd || audio.duration > end + 1) && !audio.paused && audio.currentTime >= end - 0.05 && endedFor !== loadedId) {
     endedFor = loadedId;
     next(true);
     return;
@@ -1384,6 +1421,7 @@ async function boot() {
   updateModes();
   applySpeed();
   updateExtras();
+  repairDurations();
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;

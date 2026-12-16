@@ -1,6 +1,6 @@
 // Caches the app shell so Muzicer opens offline. Your songs live in IndexedDB, not here.
-const CACHE = 'muzicer-v3';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'db.js', 'tags.js', 'manifest.webmanifest',
+const CACHE = 'muzicer-v4';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'db.js', 'tags.js', 'duration.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
